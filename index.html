@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福岡・別府・沖繩之旅 2027</title>
+<meta name="claude:search" content="福岡、別府、沖繩六天五夜的手機版旅遊行程網頁。可以切換每天的時間軸、開啟地圖與導航、看天氣、記錄花費和付款狀態，並查看租車、退稅與緊急電話等注意事項。淺藍色卡片式版面。A mobile trip planner and travel itinerary with an expense log.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="福岡沖繩 2027">
+<meta name="theme-color" content="#dff2ff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --navy: #0f2744;
+  --blue-dark: #1a3f6f;
+  --blue-mid: #2563a8;
+  --blue-light: #4a8fd4;
+  --blue-pale: #c5ddf5;
+  --blue-ultra: #e8f4fd;
+  --gold: #f5a623;
+  --gold-light: #ffd580;
+  --red: #c0392b;
+  --green: #27ae60;
+  --yellow: #f39c12;
+  --yellow-light: #fde8b0;
+  --gray-light: #eaf5ff;
+  --text-dark: #0f2744;
+  --text-mid: #3a5a80;
+  --text-light: #557aa3;
+  --white: #ffffff;
+  --card-shadow: 0 4px 20px rgba(15,39,68,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background: var(--gray-light);
+  color: var(--text-dark);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(170deg, #dff2ff 0%, #c5e5f8 50%, #aed5f0 100%);
+  padding: 36px 20px 22px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50px; right: -50px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 70%);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -30px; left: -20px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(100,180,240,0.2) 0%, transparent 70%);
+}
+.hero-emoji { font-size: 32px; margin-bottom: 6px; display: block; }
+.hero-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 30px; font-weight: 800;
+  color: #1a4a6e;
+  letter-spacing: -0.5px;
+}
+.hero-sub {
+  font-size: 11px; font-weight: 600;
+  color: #5a90b5;
+  letter-spacing: 2.5px; text-transform: uppercase;
+  margin-top: 3px;
+}
+.hero-badges {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px;
+}
+.badge {
+  background: rgba(255,255,255,0.8);
+  border: 1.5px solid rgba(90,160,210,0.3);
+  border-radius: 20px;
+  padding: 5px 13px;
+  font-size: 12px; color: #1a4a6e;
+  font-family: 'Outfit', sans-serif; font-weight: 700;
+  box-shadow: 0 2px 8px rgba(30,100,160,0.08);
+}
+.badge-date {
+  background: rgba(37,99,168,0.1);
+  border-color: rgba(37,99,168,0.25);
+  color: #1a3f6f;
+}
+.badge-gold { background: rgba(245,166,35,0.15); border-color: rgba(245,166,35,0.4); color: #8a5500; }
+
+/* TAB NAV */
+.tab-nav {
+  background: var(--white);
+  display: flex;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 2px solid var(--blue-ultra);
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 12px rgba(15,39,68,0.08);
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: none;
+  padding: 13px 16px 11px;
+  border: none; background: transparent; cursor: pointer;
+  font-family: 'Noto Sans TC', sans-serif;
+  font-size: 13px; font-weight: 500;
+  color: var(--text-light); white-space: nowrap;
+  position: relative; transition: all 0.2s;
+  display: flex; align-items: center; gap: 4px;
+}
+.tab-btn.active { color: var(--blue-mid); font-weight: 700; }
+.tab-btn.active::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 3px; background: var(--blue-mid);
+  border-radius: 3px 3px 0 0;
+}
+
+/* TAB PANELS */
+.tab-panel { display: none; padding: 14px; }
+.tab-panel.active { display: block; }
+
+/* DAY SELECTOR */
+.day-scroll {
+  display: flex; gap: 7px;
+  overflow-x: auto; scrollbar-width: none;
+  padding: 2px 0 10px;
+}
+.day-scroll::-webkit-scrollbar { display: none; }
+.day-chip {
+  flex: none;
+  background: var(--white);
+  border: 1.5px solid var(--blue-pale);
+  border-radius: 12px; padding: 7px 13px;
+  cursor: pointer; text-align: center;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(15,39,68,0.07);
+}
+.day-chip.active {
+  background: var(--blue-mid); border-color: var(--blue-mid);
+  box-shadow: 0 4px 14px rgba(37,99,168,0.35);
+}
+.day-chip-date { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; color: var(--text-dark); }
+.day-chip.active .day-chip-date { color: var(--white); }
+.day-chip-dow { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.day-chip.active .day-chip-dow { color: rgba(255,255,255,0.75); }
+
+/* WEATHER BANNER */
+.weather-banner {
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.weather-hot { background: linear-gradient(135deg, #ff6b35, #f7931e); }
+.weather-warm { background: linear-gradient(135deg, #f7931e, #ffd700); }
+.weather-mild { background: linear-gradient(135deg, #56a0d3, #4a90d9); }
+.weather-banner-emoji { font-size: 36px; flex-shrink: 0; }
+.weather-banner-info { flex: 1; }
+.weather-banner-temp {
+  font-family: 'Outfit', sans-serif;
+  font-size: 26px; font-weight: 800; color: var(--white); line-height: 1;
+}
+.weather-banner-desc { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.weather-banner-location { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+.weather-stats {
+  display: flex; gap: 10px;
+}
+.weather-stat { text-align: center; }
+.weather-stat-val { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700; color: var(--white); }
+.weather-stat-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+.weather-tip {
+  background: rgba(255,255,255,0.2);
+  border-radius: 8px; padding: 7px 10px;
+  font-size: 11px; color: var(--white);
+  margin-top: 8px;
+  backdrop-filter: blur(4px);
+}
+
+/* DAILY COST SUMMARY */
+.daily-cost-bar {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--card-shadow);
+}
+.daily-cost-label { font-size: 11px; color: var(--text-light); flex: 1; }
+.daily-cost-val {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 700; color: var(--blue-mid);
+}
+.daily-cost-sub { font-size: 11px; color: var(--text-light); text-align: right; }
+
+/* TIMELINE */
+.timeline { position: relative; padding-left: 18px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 6px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--blue-pale), transparent);
+}
+.tl-item { position: relative; margin-bottom: 10px; }
+.tl-item::before {
+  content: '';
+  position: absolute; left: -13px; top: 10px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--blue-light);
+  border: 2px solid var(--white);
+  box-shadow: 0 0 0 2px var(--blue-pale);
+}
+.tl-card {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  border-left: 3px solid var(--blue-light);
+  box-shadow: 0 2px 8px rgba(15,39,68,0.07);
+}
+.tl-card-top { display: flex; align-items: flex-start; gap: 8px; }
+.tl-card-main { flex: 1; }
+.tl-time {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px; font-weight: 600;
+  color: var(--blue-mid); margin-bottom: 2px;
+}
+.tl-name { font-size: 14px; font-weight: 500; color: var(--text-dark); line-height: 1.35; }
+.tl-note { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+.tl-bottom {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 7px; flex-wrap: wrap;
+}
+.tl-tag {
+  font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 6px;
+}
+.tag-景點 { background: #fde8f0; color: #c0456f; }
+.tag-吃飯 { background: #fef3e2; color: #d97706; }
+.tag-交通 { background: #e0f0fe; color: #1d6fa4; }
+.tag-飯店 { background: #ede9fe; color: #7c3aed; }
+.tag-逛街 { background: #e8fdf0; color: #059669; }
+
+/* Transport cost chip */
+.cost-chip {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--yellow-light);
+  border-radius: 6px; padding: 2px 7px;
+  font-size: 11px; font-weight: 600; color: #92400e;
+}
+.cost-chip.parking { background: #e8fdf0; color: #065f46; }
+.cost-chip.drive { background: #ede9fe; color: #5b21b6; }
+
+/* Travel leg (how to get there) */
+.travel-leg {
+  font-size: 11px;
+  color: var(--text-light);
+  background: #f0f5fb;
+  border-radius: 5px;
+  padding: 3px 7px;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+/* Map button */
+.map-btn {
+  display: flex; align-items: center; gap: 3px;
+  background: #e8f4fd; border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px; font-weight: 600; color: var(--blue-mid);
+  text-decoration: none; cursor: pointer;
+  border: none; font-family: inherit;
+  transition: all 0.15s;
+  margin-left: auto;
+}
+.map-btn:active { background: var(--blue-pale); }
+
+/* Section heading */
+.section-hd {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: var(--text-light); letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 4px 0 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.section-hd::after {
+  content: ''; flex: 1; height: 1px; background: var(--blue-pale);
+}
+
+/* EXPENSE */
+.expense-summary {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue-mid) 100%);
+  border-radius: var(--radius); padding: 18px 20px;
+  margin-bottom: 12px; color: var(--white);
+  position: relative; overflow: hidden;
+}
+.expense-summary::after {
+  content: '💰';
+  position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 44px; opacity: 0.12;
+}
+.expense-label { font-size: 11px; color: var(--blue-pale); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.expense-total { font-family: 'Outfit', sans-serif; font-size: 30px; font-weight: 800; color: var(--white); line-height: 1; }
+.expense-sub { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 3px; }
+.expense-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+.expense-mini {
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 11px 13px; box-shadow: var(--card-shadow);
+}
+.expense-mini-label { font-size: 11px; color: var(--text-light); margin-bottom: 3px; }
+.expense-mini-val { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.expense-mini-desc { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+
+.filter-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-btn {
+  flex: none; padding: 5px 12px; border-radius: 20px;
+  border: 1.5px solid var(--blue-pale); background: var(--white);
+  font-size: 12px; font-weight: 500; color: var(--text-mid);
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+}
+.filter-btn.active { background: var(--blue-mid); border-color: var(--blue-mid); color: var(--white); }
+
+.card { background: var(--white); border-radius: var(--radius); box-shadow: var(--card-shadow); overflow: hidden; margin-bottom: 12px; }
+.card-header { padding: 12px 16px 10px; border-bottom: 1px solid var(--blue-ultra); }
+.card-title { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-dark); }
+.card-body { padding: 0 16px 4px; }
+
+.expense-row {
+  display: flex; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--blue-ultra); gap: 9px;
+}
+.expense-row:last-child { border-bottom: none; }
+.exp-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.exp-name { flex: 1; font-size: 13px; color: var(--text-dark); line-height: 1.3; }
+.exp-sub { font-size: 11px; color: var(--text-light); }
+.exp-amount { font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700; color: var(--text-dark); text-align: right; }
+.exp-per { font-size: 11px; color: var(--text-light); text-align: right; }
+.status-badge { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+.status-paid { background: #dcfce7; color: #16a34a; }
+.status-reserved { background: #dbeafe; color: #1d4ed8; }
+.status-onsite { background: var(--yellow-light); color: #92400e; }
+.status-unpurchased { background: #fee2e2; color: #dc2626; }
+
+/* NOTES */
+.alert-card {
+  border-radius: var(--radius-sm); padding: 11px 13px;
+  margin-bottom: 9px; display: flex; gap: 9px; align-items: flex-start;
+}
+.alert-warning { background: #fffbeb; border-left: 3px solid var(--gold); }
+.alert-danger { background: #fef2f2; border-left: 3px solid var(--red); }
+.alert-info { background: var(--blue-ultra); border-left: 3px solid var(--blue-light); }
+.alert-icon { font-size: 15px; flex-shrink: 0; }
+.alert-text { font-size: 13px; color: var(--text-dark); line-height: 1.5; }
+.alert-title { font-weight: 700; margin-bottom: 2px; font-size: 14px; }
+
+.bottom-space { height: 32px; }
+
+/* Google Sheets integration */
+.sheets-setup-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 24px 20px 20px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+.sheets-url-input {
+  width: 100%;
+  border: 1.5px solid var(--blue-pale);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-dark);
+  background: var(--blue-ultra);
+  margin-bottom: 10px;
+  outline: none;
+  transition: border 0.2s;
+}
+.sheets-url-input:focus { border-color: var(--blue-mid); }
+.sheets-connect-btn {
+  width: 100%;
+  background: var(--blue-mid);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.sheets-connect-btn:active { background: var(--blue-dark); }
+.sheets-hint {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 12px;
+  line-height: 1.7;
+  text-align: left;
+  background: var(--blue-ultra);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.sheets-status {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--card-shadow);
+  border-left: 3px solid #22c55e;
+}
+.sheets-refresh-btn {
+  background: var(--blue-ultra);
+  border: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue-mid);
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.sheets-reset-btn {
+  background: #fee2e2;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: #dc2626;
+  cursor: pointer;
+  font-family: inherit;
+}
+.sheets-error {
+  background: #fef2f2;
+  border-left: 3px solid #dc2626;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #dc2626;
+  margin-bottom: 10px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeUp 0.28s ease forwards; }
+
+/* ── 這趟新增 ── */
+:root { color-scheme: light; }
+[hidden] { display: none !important; }
+button { font-family: inherit; }
+.tab-btn { flex: 1; justify-content: center; padding-left: 8px; padding-right: 8px; }
+.day-chip { flex: 1 0 auto; min-height: 44px; padding: 7px 8px; }
+.day-scroll { gap: 6px; }
+.hero > * { position: relative; z-index: 1; }
+.map-btn { padding: 6px 9px; white-space: nowrap; font-size: 12px; }
+.weather-warm { background: linear-gradient(135deg, #d9730d, #e8940a); }
+.weather-mild { background: linear-gradient(135deg, #3f83b8, #2f6fb5); }
+.weather-banner-location, .weather-banner-desc { color: #fff; }
+.weather-note { background: #fff; border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; font-size: 13px; color: var(--text-mid); box-shadow: 0 2px 8px rgba(15,39,68,0.07); }
+.day-title { font-size: 14px; font-weight: 700; margin-bottom: 1px; }
+.daily-cost-label { font-size: 12px; }
+.tl-card.booked { background: #fff6ea; border-left-color: var(--gold); }
+.tl-warn { color: #b03a12; }
+.shop { padding: 10px 0; border-bottom: 1px solid var(--blue-ultra); font-size: 13px; }
+.shop:last-child { border: 0; }
+.shop div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.shop span { background: #e8fdf0; color: #065f46; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+.people { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; position: relative; z-index: 1; }
+.people button { width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 17px; cursor: pointer; }
+#rate { width: 82px; height: 36px; border: 0; border-radius: 10px; padding: 0 8px; background: rgba(255,255,255,.18); color: #fff; font: 700 16px 'Outfit', sans-serif; }
+.people label { margin-left: 8px; }
+.filter-btn { min-height: 36px; }
+.sheets-refresh-btn { min-height: 36px; }
+button.expense-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--blue-ultra); text-align: left; cursor: pointer; color: inherit; }
+button.expense-row:disabled { cursor: default; }
+.expense-row span { min-width: 0; }
+.exp-name, .exp-sub, .exp-amount, .exp-per { display: block; }
+.status-tbd { background: #eef2f7; color: #52637a; }
+.sheet-bg { position: fixed; inset: 0; background: rgba(15,39,68,.45); z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: #fff; width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 20px 18px 24px; }
+.sheet label { display: block; font-size: 12px; color: var(--text-mid); margin: 10px 0 4px; }
+.sheet .sheets-url-input { font-size: 16px; margin: 0; height: 46px; }
+.sheet .sheets-connect-btn { margin-top: 16px; min-height: 46px; }
+.two { display: flex; gap: 10px; } .two > * { flex: 1; min-width: 0; }
+.big { min-height: 44px; font-size: 14px; }
+.foot { font-size: 12px; color: var(--text-mid); line-height: 1.7; padding: 8px 2px; }
+.foot a { color: var(--blue-mid); }
+:focus-visible { outline: 2px solid var(--blue-mid); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-emoji">♨️</span>
+  <h1 class="hero-title">福岡・別府・沖繩之旅</h1>
+  <div class="hero-sub">Fukuoka · Beppu · Okinawa 2027</div>
+  <div class="hero-badges">
+    <span class="badge">✈️ 去程 CI110</span>
+    <span class="badge">✈️ 福岡→那霸 NH1213</span>
+    <span class="badge">✈️ 回程 CI123</span>
+    <span class="badge badge-date">📅 1/22（五）出發</span>
+    <span class="badge badge-date">📅 1/27（三）回程</span>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="itinerary">📅 行程總覽</button>
+  <button class="tab-btn" data-tab="expense">💰 花費紀錄</button>
+  <button class="tab-btn" data-tab="notes">📝 注意事項</button>
+</nav>
+
+<!-- ═══ 行程總覽 ═══ -->
+<div id="tab-itinerary" class="tab-panel active">
+  <div class="day-scroll" id="dayScroll"></div>
+  <div id="dayContent"></div>
+  <div class="bottom-space"></div>
+</div>
+
+<!-- ═══ 花費紀錄 ═══ -->
+<div id="tab-expense" class="tab-panel">
+  <div class="sheets-status">
+    <span id="syncDot" style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0"></span>
+    <div style="flex:1">
+      <div id="syncText" style="font-size:13px;font-weight:600;color:#1a4a6e"></div>
+      <div id="syncSub" style="font-size:11px;color:var(--text-light);margin-top:1px"></div>
+    </div>
+    <button class="sheets-refresh-btn" id="syncBtn"></button>
+  </div>
+
+  <div class="expense-summary">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+      <div>
+        <div class="expense-label">費用合計</div>
+        <div class="expense-total" id="summaryTotal">NT$0</div>
+        <div class="expense-sub" id="summaryPer"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="expense-label">待付款項</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:700;color:#ffd580" id="summaryPending">NT$0</div>
+      </div>
+    </div>
+    <div class="people">
+      <span>人數</span>
+      <button id="pplMinus" aria-label="減少人數">−</button>
+      <b id="pplN">4</b>
+      <button id="pplPlus" aria-label="增加人數">＋</button>
+      <label for="rate">¥1＝NT$</label><input id="rate" type="number" inputmode="decimal" min="0.05" max="1" step="0.0001">
+    </div>
+  </div>
+
+  <div class="expense-grid" id="statGrid"></div>
+  <div class="filter-bar" id="filterBar"></div>
+
+  <div class="card">
+    <div class="card-header" style="display:flex;align-items:center;justify-content:space-between">
+      <div class="card-title">🗂️ 費用明細</div>
+      <div id="tapHint" style="font-size:11px;color:var(--text-light)">點項目可編輯</div>
+    </div>
+    <div class="card-body"><div id="expenseTable"></div></div>
+  </div>
+  <div class="bottom-space"></div>
+</div>
+
+<!-- ═══ 注意事項 ═══ -->
+<div id="tab-notes" class="tab-panel"></div>
+
+<!-- 編輯費用 -->
+<div class="sheet-bg" id="sheet" hidden>
+  <form class="sheet" id="expForm" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="card-title" id="sheetTitle">編輯費用</div>
+    <label for="fName">項目</label>
+    <input class="sheets-url-input" id="fName" required maxlength="60" autocomplete="off">
+    <div class="two">
+      <div style="flex:2"><label for="fTotal">總價（全部人合計）</label><input class="sheets-url-input" id="fTotal" type="number" inputmode="numeric" min="0" step="1" placeholder="尚未填寫"></div>
+      <div><label for="fCur">幣別</label><select class="sheets-url-input" id="fCur"><option value="TWD">NT$</option><option value="JPY">日圓 ¥</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="fCat">分類</label><select class="sheets-url-input" id="fCat"></select></div>
+      <div><label for="fStatus">狀態</label><select class="sheets-url-input" id="fStatus"></select></div>
+    </div>
+    <button class="sheets-connect-btn" type="submit">儲存</button>
+    <div class="two" style="margin-top:8px">
+      <button class="sheets-refresh-btn big" type="button" id="fCancel">取消</button>
+      <button class="sheets-reset-btn big" type="button" id="fDelete">刪除此項</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+// ════════════════════════════════════════════════════════════════
+// 想跟 LA2026 一樣從 Google 試算表讀花費：把這趟的 Apps Script 網址貼在這裡。
+// 欄位沿用 LA2026：分類／項目／總價／平均／進度。留空＝直接在網頁上記帳。
+const SHEETS_API_URL = '';
+// ════════════════════════════════════════════════════════════════
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => 'NT$' + Math.round(n).toLocaleString('en-US');
+
+// ── 行程資料 ─────────────────────────────────────────────────────
+// t 時間／type 類型／n 名稱／note 備註／map 地圖搜尋字／go 導航方式（driving, walking, transit）
+// booked 已訂位／warn 備案提醒
+const HOTEL_BEPPU = 'アマネク別府ゆらり';
+const HOTEL_HAKATA = '西鉄ホテルクルーム博多祇園 櫛田神社前';
+const HOTEL_NAHA = 'ネストホテル那覇久茂地';
+
+const days = [
+  { iso:'2027-01-22', date:'1/22', dow:'五', city:'beppu', title:'太宰府參拜，夜宿別府', move:'🚗 自駕日：福岡機場 → 太宰府 → 小郡 → 別府', items:[
+    {t:'06:45–10:00', type:'交通', n:'✈️ 中華航空 CI110', note:'桃園國際機場 TPE 06:50 → 福岡機場 FUK 10:00', map:'桃園國際機場'},
+    {t:'10:00–10:45', type:'交通', n:'🛬 福岡機場國際線航廈', note:'入境、領行李，前往租車櫃台', map:'福岡空港 国際線ターミナル'},
+    {t:'10:45–11:15', type:'交通', n:'🚗 ORIX 租車・福岡機場國際線航廈櫃台', note:'辦理取車', map:'オリックスレンタカー 福岡空港 国際線'},
+    {t:'11:15–11:45', type:'交通', n:'🚗 自駕前往太宰府', map:'太宰府天満宮 駐車場', go:'driving'},
+    {t:'11:45–14:00', type:'景點', n:'⛩️ 太宰府天滿宮與表參道', note:'參拜、逛參道、吃午餐及梅枝餅', map:'太宰府天満宮'},
+    {t:'14:00–14:30', type:'交通', n:'🚗 自駕前往小郡', map:'コストコ 小郡倉庫店', go:'driving'},
+    {t:'14:30–16:00', type:'逛街', n:'🛒 Costco 好市多・小郡倉庫店', note:'採買食品與日用品', map:'コストコ 小郡倉庫店'},
+    {t:'16:00–17:30', type:'交通', n:'🚗 自駕前往別府', map:HOTEL_BEPPU, go:'driving'},
+    {t:'17:30–18:30', type:'飯店', n:'🏨 AMANEK 別府 YULA-RE 飯店', note:'辦理入住，留在飯店休息', map:HOTEL_BEPPU},
+  ]},
+  { iso:'2027-01-23', date:'1/23', dow:'六', city:'beppu', title:'九州自然動物公園、海地獄與天神', move:'🚗 上午自駕，14:15 博多還車後改搭地鐵', items:[
+    {t:'08:00–09:00', type:'飯店', n:'🏨 AMANEK 別府 YULA-RE 飯店', note:'整理行李、退房', map:HOTEL_BEPPU},
+    {t:'09:00–09:45', type:'交通', n:'🚗 自駕前往九州自然動物公園', map:'九州自然動物公園アフリカンサファリ', go:'driving'},
+    {t:'09:45–11:15', type:'景點', n:'🦁 九州自然動物公園 African Safari', note:'自駕遊覽野生動物區', map:'九州自然動物公園アフリカンサファリ'},
+    {t:'11:15–11:45', type:'交通', n:'🚗 自駕前往別府海地獄', map:'海地獄 別府', go:'driving'},
+    {t:'11:45–12:15', type:'景點', n:'♨️ 別府地獄巡禮・海地獄', note:'參觀藍色溫泉與庭園', map:'海地獄 別府'},
+    {t:'12:15–14:15', type:'交通', n:'🚗 自駕返回福岡博多', map:'オリックスレンタカー 博多駅前博多口店', go:'driving'},
+    {t:'14:15–15:15', type:'交通', n:'🚗 ORIX 租車・博多車站前博多口店', note:'還車、結清 ETC 費用', map:'オリックスレンタカー 博多駅前博多口店'},
+    {t:'15:15–16:00', type:'飯店', n:'🏨 西鐵 Hotel Croom 博多祇園 櫛田神社前', note:'步行到飯店辦理入住，再搭地鐵前往天神', map:HOTEL_HAKATA},
+    {t:'16:00–17:15', type:'逛街', n:'🛍️ 逛天神', note:'福岡 PARCO 本館／新館、天神地下街', map:'福岡パルコ'},
+    {t:'17:15–17:30', type:'吃飯', n:'⏳ 黑毛和牛 博多牛まぶし 武蔵 天神店', note:'提前排隊等候入場', map:'博多牛まぶし 武蔵 天神店'},
+    {t:'17:30–18:30', type:'吃飯', n:'🥩 武蔵 天神店・和牛飯晚餐', warn:'若人太多，改吃元村炸牛排（牛かつもと村 福岡天神西通り店）', map:'博多牛まぶし 武蔵 天神店', alt:'牛かつもと村 福岡天神西通り店'},
+    {t:'18:30–20:00', type:'逛街', n:'🛍️ 續逛天神', note:'福岡 PARCO、天神地下街', map:'天神地下街'},
+    {t:'20:00–20:30', type:'交通', n:'🚇 搭地鐵回飯店', note:'西鐵 Hotel Croom 博多祇園 櫛田神社前', map:HOTEL_HAKATA, go:'transit'},
+  ], shops:[
+    ['福岡 PARCO 本館', 'KIDDY LAND、吉伊卡哇樂園、SNOOPY TOWN、拉拉熊'],
+    ['福岡 PARCO 新館', 'BEAMS、HARE、mumokuteki、WHO’S WHO gallery'],
+    ['天神地下街', 'ROPÉ PICNIC、Maison de FLEUR、PLAZA'],
+  ]},
+  { iso:'2027-01-24', date:'1/24', dow:'日', city:'fukuoka', title:'博多散步、燒肉午餐與天神購物', move:'🚶🚇 步行＋地鐵，整天不開車', items:[
+    {t:'08:00–09:00', type:'飯店', n:'🏨 西鐵 Hotel Croom 博多祇園 櫛田神社前', note:'飯店休息，準備出門', map:HOTEL_HAKATA},
+    {t:'09:00–09:15', type:'交通', n:'🚶 步行至上川端商店街', map:'上川端商店街 福岡', go:'walking'},
+    {t:'09:15–10:15', type:'吃飯', n:'🥐 PAN DEL SOL 麵包咖啡廳', note:'早午餐', map:'PAN DEL SOL 上川端 福岡'},
+    {t:'10:15–11:45', type:'景點', n:'🎈 福岡麵包超人兒童博物館 in 購物商場', note:'參觀展區、逛角色周邊商店', map:'福岡アンパンマンこどもミュージアム'},
+    {t:'11:45–12:30', type:'景點', n:'⛩️ 櫛田神社', note:'步行前往神社參拜，再走到祇園町燒肉店', map:'櫛田神社 福岡'},
+    {t:'12:30–13:30', type:'吃飯', n:'🥩 燒肉 KAKURA 祇園町店（焼肉かくら）', note:'佐賀牛燒肉午餐', booked:1, map:'焼肉かくら 祇園町店 福岡'},
+    {t:'13:30–13:45', type:'交通', n:'🚇 搭地鐵前往天神', map:'天神駅 福岡', go:'transit'},
+    {t:'13:45–19:15', type:'逛街', n:'🛍️ 逛天神', note:'mina 天神、SOLARIA PLAZA', map:'ミーナ天神'},
+    {t:'19:15–19:30', type:'交通', n:'🚶 步行前往拉麵店', map:'麺屋 最後の一滴 福岡', go:'walking'},
+    {t:'19:30–20:30', type:'吃飯', n:'🍜 麵屋 最後的一滴（麺屋 最後の一滴）', note:'拉麵晚餐', map:'麺屋 最後の一滴 福岡'},
+    {t:'20:30–20:45', type:'交通', n:'🚶 步行前往天神南', map:'ダイコクドラッグ 天神南店', go:'walking'},
+    {t:'20:45–21:30', type:'逛街', n:'💊 大國藥妝 天神南店（ダイコクドラッグ）', note:'採買藥妝及日用品', map:'ダイコクドラッグ 天神南店'},
+    {t:'21:30–22:00', type:'交通', n:'🚇 搭地鐵回飯店', note:'西鐵 Hotel Croom 博多祇園 櫛田神社前', map:HOTEL_HAKATA, go:'transit'},
+  ], shops:[
+    ['mina 天神', 'UNIQLO、GU、Loft、Honeys、ABC-MART'],
+    ['SOLARIA PLAZA', 'MAJESTIC LEGON、Heather、NICE CLAUP、LOWRYS FARM、OLIVE des OLIVE、archives、RANDA、LILY BROWN、mystic'],
+  ]},
+  { iso:'2027-01-25', date:'1/25', dow:'一', city:'fukuoka', title:'博多車站購物，傍晚飛那霸', move:'✈️ 移動日：15:00 出發去機場，17:00 飛那霸', items:[
+    {t:'08:00–09:00', type:'飯店', n:'🏨 西鐵 Hotel Croom 博多祇園 櫛田神社前', note:'退房、寄放行李', map:HOTEL_HAKATA},
+    {t:'09:00–09:15', type:'交通', n:'🚇 搭地鐵前往博多站', map:'博多駅', go:'transit'},
+    {t:'09:15–10:15', type:'吃飯', n:'👅 TANYA 博多・博多一番街店', note:'牛舌早餐', map:'たんや博多 博多一番街'},
+    {t:'10:15–13:30', type:'逛街', n:'🛍️ 逛博多車站商圈', note:'AMU EST 博多、AMU PLAZA 博多', map:'アミュプラザ博多'},
+    {t:'13:30–14:30', type:'吃飯', n:'🐟 鮪魚與飯 黑田飯・博多店', note:'本鮪魚丼午餐', map:'まぐろとシャリ 黒田飯 博多'},
+    {t:'14:30–15:00', type:'飯店', n:'🧳 回到西鐵 Hotel Croom 博多祇園 櫛田神社前', note:'搭地鐵回飯店領取行李', map:HOTEL_HAKATA},
+    {t:'15:00–15:30', type:'交通', n:'🚕 搭車前往福岡機場國內線航廈', map:'福岡空港 国内線ターミナル', go:'driving'},
+    {t:'15:30–17:00', type:'交通', n:'🛫 福岡機場國內線航廈', note:'辦理報到、託運行李、安檢及登機', map:'福岡空港 国内線ターミナル'},
+    {t:'17:00–19:00', type:'交通', n:'✈️ 全日空 NH1213', note:'福岡機場 FUK 17:00 → 那霸機場 OKA 18:50', map:'那覇空港'},
+    {t:'19:00–20:00', type:'交通', n:'🚝 那霸機場國內線航廈', note:'領行李，搭單軌電車至美榮橋站再步行至飯店', map:'美栄橋駅', go:'transit'},
+    {t:'20:00–20:30', type:'飯店', n:'🏨 那霸久茂地巢穴飯店（Nest Hotel Naha Kumoji）', note:'辦理入住、放行李，步行至串清', map:HOTEL_NAHA},
+    {t:'20:30–21:30', type:'吃飯', n:'🍢 駅前やきとり 串清・久茂地', note:'日式串燒晚餐', map:'駅前やきとり 串清 久茂地 那覇'},
+    {t:'21:30–22:15', type:'逛街', n:'🛍️ 那霸國際通商圈', note:'步行前往唐吉訶德國際通店購物', map:'ドン・キホーテ 国際通り店 那覇'},
+    {t:'22:15–22:30', type:'交通', n:'🚶 步行回那霸久茂地巢穴飯店', map:HOTEL_NAHA, go:'walking'},
+  ], shops:[
+    ['AMU EST 博多', 'VIS、LOWRYS FARM、Chico、Kastane、RANDA、3COINS'],
+    ['AMU PLAZA 博多', 'BEAMS、Mila Owen、SHIPS、無印良品、Hands'],
+  ]},
+  { iso:'2027-01-26', date:'1/26', dow:'二', city:'naha', title:'泊港海鮮、Outlet 與國際通', move:'🚗 09:00 美榮橋站前取車，今天全程自駕', items:[
+    {t:'08:00–09:00', type:'飯店', n:'🏨 那霸久茂地巢穴飯店（Nest Hotel Naha Kumoji）', note:'準備出門，步行至美榮橋站前租車門市', map:HOTEL_NAHA},
+    {t:'09:00–09:30', type:'交通', n:'🚗 ORIX 租車・美榮橋站前店', note:'辦理取車，開車前往泊港', map:'オリックスレンタカー 美栄橋駅前店'},
+    {t:'09:30–10:30', type:'吃飯', n:'🦐 泊港漁市場（泊いゆまち）', note:'海鮮早餐', map:'泊いゆまち'},
+    {t:'10:30–11:00', type:'交通', n:'🚗 自駕前往豐見城市', map:'沖縄アウトレットモールあしびなー', go:'driving'},
+    {t:'11:00–16:00', type:'逛街', n:'🛍️ 沖繩 Outlet Mall ASHIBINAA', note:'逛 BEAMS OUTLET、COACH、adidas，園區內吃午餐', map:'沖縄アウトレットモールあしびなー'},
+    {t:'16:00–16:30', type:'交通', n:'🚗 自駕返回那霸久茂地', map:HOTEL_NAHA, go:'driving'},
+    {t:'16:30–17:00', type:'飯店', n:'🏨 那霸久茂地巢穴飯店', note:'停車、放購物袋，步行至燒肉店', map:HOTEL_NAHA},
+    {t:'17:00–18:00', type:'吃飯', n:'🔥 炭火燒肉 BUCHI 久茂地店（炭火焼肉ぶち）', note:'炭火燒肉晚餐', booked:1, map:'炭火焼肉ぶち 久茂地店 那覇'},
+    {t:'18:00–19:45', type:'逛街', n:'🎁 那霸國際通商店街', note:'步行逛伴手禮店、沖繩限定零食與雜貨', map:'国際通り 那覇'},
+    {t:'19:45–20:30', type:'逛街', n:'🐧 唐吉訶德・國際通店', note:'補買藥妝與零食', map:'ドン・キホーテ 国際通り店 那覇'},
+    {t:'20:30–20:45', type:'交通', n:'🚶 步行回那霸久茂地巢穴飯店', map:HOTEL_NAHA, go:'walking'},
+  ]},
+  { iso:'2027-01-27', date:'1/27', dow:'三', city:'naha', title:'那霸新都心購物與返台', move:'✈️ 回程日：10:30 還車，17:15 到機場，20:25 起飛', items:[
+    {t:'08:00–09:00', type:'飯店', n:'🏨 那霸久茂地巢穴飯店（Nest Hotel Naha Kumoji）', note:'退房、寄放行李', map:HOTEL_NAHA},
+    {t:'09:00–09:15', type:'交通', n:'🚗 自駕前往泊港', map:'泊いゆまち', go:'driving'},
+    {t:'09:15–10:00', type:'吃飯', n:'🦐 泊港漁市場（泊いゆまち）', note:'海鮮早餐', map:'泊いゆまち'},
+    {t:'10:00–10:30', type:'交通', n:'⛽ 自駕前往那霸新都心、加油', map:'オリックスレンタカー DFS Tギャラリア沖縄', go:'driving'},
+    {t:'10:30–10:45', type:'交通', n:'🚗 ORIX 租車・沖繩 DFS T Galleria 店', note:'辦理還車', map:'オリックスレンタカー DFS Tギャラリア沖縄'},
+    {t:'10:45–15:45', type:'逛街', n:'🛍️ San-A 那霸 Main Place', note:'步行到商場，逛服飾、生活用品及超市，在館內吃午餐', map:'サンエー那覇メインプレイス'},
+    {t:'15:45–16:15', type:'交通', n:'🚝 從新都心搭單軌電車回久茂地', note:'歌町站 → 美榮橋站，步行回飯店', map:'美栄橋駅', go:'transit'},
+    {t:'16:15–16:45', type:'飯店', n:'🧳 那霸久茂地巢穴飯店', note:'領取寄放行李，整理託運物品', map:HOTEL_NAHA},
+    {t:'16:45–17:15', type:'交通', n:'🚝 搭單軌電車前往那霸機場', map:'那覇空港', go:'transit'},
+    {t:'17:15–20:15', type:'交通', n:'🛫 那霸機場國際線報到區', note:'辦理報到、託運行李、晚餐及出境', warn:'託運行李前，先完成退稅的海關確認', map:'那覇空港 国際線'},
+    {t:'20:15–21:15', type:'交通', n:'✈️ 中華航空 CI123', note:'那霸機場 OKA 20:25（日本）→ 桃園國際機場 TPE 21:05（台灣）', map:'桃園國際機場'},
+  ], shops:[['那霸 Main Place', '無印良品、Hands、San-A 超市']]},
+];
+
+// ── 天氣（Open-Meteo，免金鑰；出發前約兩週開始有預報）──────────
+// avg：1 月平均高低溫（約略值），抓不到預報時顯示
+const cities = {
+  beppu:   {name:'別府', lat:33.28, lon:131.49, hi:11, lo:3,  desc:'1 月平均值，山區更冷', emoji:'♨️', tip:'🧣 山上風大，羽絨外套、手套要帶。開車前先查路面結冰與雪況。'},
+  fukuoka: {name:'福岡', lat:33.59, lon:130.40, hi:10, lo:4,  desc:'1 月平均值，常有陰天與冷風', emoji:'🌥️', tip:'🧥 厚外套加圍巾；商場暖氣強，洋蔥式穿搭最方便。'},
+  naha:    {name:'那霸', lat:26.21, lon:127.68, hi:20, lo:15, desc:'1 月平均值，涼爽多雲', emoji:'🌤️', tip:'🧥 長袖加薄外套即可，海邊風大。羽絨外套可以先收進行李箱。'},
+};
+const wmo = c => c===0?['☀️','晴朗']:c<=2?['🌤️','晴時多雲']:c===3?['☁️','陰天']:c<=48?['🌫️','有霧']:c<=57?['🌦️','毛毛雨']:c<=67?['🌧️','有雨']:c<=77?['🌨️','下雪']:c<=82?['🌧️','陣雨']:c<=86?['🌨️','陣雪']:['⛈️','雷雨'];
+const wxCache = {};
+async function getWeather(d) {
+  if (wxCache[d.iso]) return wxCache[d.iso];
+  const c = cities[d.city];
+  const fallback = {hi:c.hi, lo:c.lo, desc:c.desc, emoji:c.emoji, src:'氣候平均'};
+  const ahead = (new Date(d.iso + 'T00:00:00') - new Date()) / 864e5;
+  if (ahead > 15 || ahead < -1) return fallback;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=${d.iso}&end_date=${d.iso}`);
+    const j = (await r.json()).daily;
+    if (j.temperature_2m_max[0] == null) return fallback;
+    const [emoji, desc] = wmo(j.weather_code[0]);
+    return wxCache[d.iso] = {hi:Math.round(j.temperature_2m_max[0]), lo:Math.round(j.temperature_2m_min[0]), rain:j.precipitation_probability_max[0], desc, emoji, src:'Open-Meteo 預報'};
+  } catch (e) { return fallback; }
+}
+const weatherHTML = (d, w) => {
+  const c = cities[d.city];
+  return `<div class="weather-banner ${w.hi >= 18 ? 'weather-warm' : 'weather-mild'}">
+    <div class="weather-banner-emoji">${w.emoji}</div>
+    <div class="weather-banner-info">
+      <div class="weather-banner-location">📍 ${c.name} · ${w.src}</div>
+      <div class="weather-banner-temp">${w.hi}°C <span style="font-size:16px;opacity:.85">/ ${w.lo}°C</span></div>
+      <div class="weather-banner-desc">${w.desc}${w.rain != null ? ` · 降雨率 ${w.rain}%` : ''}</div>
+    </div></div>
+    <div class="weather-note">${c.tip}</div>`;
+};
+
+// ── 行程畫面 ─────────────────────────────────────────────────────
+const mapURL = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const navURL = (q, m) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}&travelmode=${m}`;
+const link = (u, t) => `<a class="map-btn" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+
+const timeline = d => d.items.map(i => `
+  <div class="tl-item"><div class="tl-card${i.booked ? ' booked' : ''}">
+    <div class="tl-card-top">
+      <div class="tl-card-main">
+        <div class="tl-time">⏰ ${i.t}</div>
+        <div class="tl-name">${i.n}</div>
+        ${i.note ? `<div class="tl-note">💬 ${i.note}</div>` : ''}
+        ${i.warn ? `<div class="tl-note tl-warn">⚠️ ${i.warn}</div>` : ''}
+      </div>
+      ${i.go ? link(navURL(i.map, i.go), '🧭 導航') : link(mapURL(i.map), '📍 地圖')}
+    </div>
+    <div class="tl-bottom">
+      <span class="tl-tag tag-${i.type}">${i.type}</span>
+      ${i.booked ? '<span class="status-badge status-paid">✅ 已訂位</span>' : ''}
+      ${i.alt ? link(mapURL(i.alt), '📍 備案地圖') : ''}
+    </div>
+  </div></div>`).join('');
+
+let day = 0, tab = 'itinerary';
+function renderDay(idx) {
+  day = idx;
+  const d = days[idx];
+  $('dayScroll').innerHTML = days.map((x, i) => `<button class="day-chip${i === idx ? ' active' : ''}" data-day="${i}" aria-pressed="${i === idx}"><div class="day-chip-date">${x.date}</div><div class="day-chip-dow">${x.dow}</div></button>`).join('');
+  const c = cities[d.city];
+  $('dayContent').innerHTML = `
+    <div id="wx">${weatherHTML(d, wxCache[d.iso] || {hi:c.hi, lo:c.lo, desc:c.desc, emoji:c.emoji, src:'氣候平均'})}</div>
+    <div class="daily-cost-bar fade-in"><span style="font-size:18px">🗓️</span>
+      <div><div class="day-title">DAY ${idx + 1}｜${d.title}</div><div class="daily-cost-label">${d.move}</div></div></div>
+    <div class="card fade-in"><div class="card-body" style="padding:14px 16px 4px"><div class="timeline">${timeline(d)}</div></div></div>
+    ${d.shops ? `<div class="card fade-in"><div class="card-header"><div class="card-title">🛍️ 今日逛街清單</div></div><div class="card-body">
+      ${d.shops.map(([p, s]) => `<div class="shop"><b>${p}</b><div>${s.split('、').map(x => `<span>${x}</span>`).join('')}</div></div>`).join('')}</div></div>` : ''}`;
+  getWeather(d).then(w => { if (day === idx) $('wx').innerHTML = weatherHTML(d, w); });
+}
+
+// ── 花費 ─────────────────────────────────────────────────────────
+const catColors = {'交通':'#3b82f6', '飯店':'#8b5cf6', '門票':'#f59e0b', '餐飲':'#ef4444', '購物':'#10b981', '其他':'#6b7280'};
+const statuses = {
+  paid:        {icon:'✅', label:'已付款',     cls:'status-paid',        color:'#16a34a'},
+  unpurchased: {icon:'❌', label:'未訂購',     cls:'status-unpurchased', color:'#dc2626'},
+  reserved:    {icon:'📋', label:'已預定未付', cls:'status-reserved',    color:'#1d4ed8'},
+  onsite:      {icon:'🏷️', label:'現場付款',   cls:'status-onsite',      color:'#92400e'},
+  tbd:         {icon:'❔', label:'待確認',     cls:'status-tbd',         color:'#64748b'},
+};
+const ZH = {'已付款':'paid', '已預定未付款':'reserved', '已預定未付':'reserved', '現場付款':'onsite', '未訂購':'unpurchased'};
+// [分類, 項目, 幣別, 全員總價, 狀態, 說明]
+const defaults = () => [
+  ['交通', '1/25 NH1213 福岡→那霸 機票', 'TWD', 12322, 'reserved'],
+  ['交通', '1/22–1/23 ORIX 福岡租車', 'JPY', 20537, 'reserved'],
+  ['交通', '1/26–1/27 ORIX 沖繩租車', 'JPY', 8360, 'reserved'],
+  ['交通', '九州過路費（估）', 'JPY', 9000, 'onsite', '市區高速＋福岡別府來回'],
+  ['交通', '油費 九州＋沖繩（估）', 'JPY', 4600, 'onsite', '約 365 公里，每公升 15 公里'],
+  ['交通', '福岡地鐵＋沖繩單軌（估）', 'JPY', 9640, 'onsite', '每人 ¥1,520＋¥890，大人票'],
+  ['交通', '停車費', 'JPY', null, 'tbd'],
+  ['飯店', '1/22–1/23 AMANEK 別府 YULA-RE', 'TWD', 6405, 'reserved'],
+  ['飯店', '1/23–1/25 西鐵 Hotel Croom 博多祇園', 'JPY', 93860, 'reserved'],
+  ['飯店', '1/25–1/27 那霸久茂地巢穴飯店', 'TWD', 10381, 'reserved'],
+  ['門票', '1/23 九州自然動物公園', 'JPY', 10400, 'onsite', '¥2,600 × 4 人'],
+  ['門票', '1/23 海地獄', 'JPY', 2000, 'onsite', '¥500 × 4 人'],
+  ['門票', '1/24 麵包超人兒童博物館', 'JPY', 8800, 'onsite', '¥2,200 × 4 人'],
+  ['餐飲', '1/24 燒肉 KAKURA 祇園町店（已訂位）', 'JPY', null, 'reserved'],
+  ['餐飲', '1/26 炭火燒肉 BUCHI 久茂地店（已訂位）', 'JPY', null, 'reserved'],
+].map(([cat, name, cur, total, status, note]) => ({cat, name, cur, total, status, note}));
+// 第一版預設項目的名稱：升級時換成上面的新資料，自己新增的項目會保留
+const V1 = ['1/22 CI110＋1/27 CI123 機票', '1/22–1/23 ORIX 租車（福岡機場→博多）', '1/26–1/27 ORIX 租車（美榮橋→DFS）', 'ETC 過路費、油費、停車費', '地鐵、單軌電車、計程車'];
+
+const KEY = 'fukuoka-okinawa-2027';
+let expenses = defaults(), people = 4, rate = 0.2087, filter = 'all', editing = null, saved = true;
+if (!SHEETS_API_URL) try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && Array.isArray(s.expenses)) {
+    const known = new Set([...V1, ...defaults().map(e => e.name)]);
+    expenses = s.v === 2 ? s.expenses : [...defaults(), ...s.expenses.filter(e => !known.has(e.name))];
+    people = s.people || 4; rate = s.rate || rate;
+  }
+} catch (e) {}
+function save() {
+  if (!SHEETS_API_URL) try { localStorage.setItem(KEY, JSON.stringify({v:2, expenses, people, rate})); saved = true; } catch (e) { saved = false; }
+  renderExpenses();
+}
+const sync = (color, text, sub) => { $('syncDot').style.background = color; $('syncText').textContent = text; $('syncSub').textContent = sub; };
+
+const twd = e => Math.round((e.total || 0) * (e.cur === 'JPY' ? rate : 1));
+function renderExpenses() {
+  const sum = a => a.reduce((s, e) => s + twd(e), 0);
+  const blank = expenses.filter(e => e.total == null).length;
+  $('summaryTotal').textContent = fmt(sum(expenses));
+  $('summaryPer').textContent = `每人平均 ${fmt(sum(expenses) / people)}` + (blank ? `・${blank} 項未填金額` : '');
+  $('summaryPending').textContent = fmt(sum(expenses.filter(e => e.status !== 'paid')));
+  $('pplN').textContent = people;
+  $('statGrid').innerHTML = ['paid', 'unpurchased', 'reserved', 'onsite'].map(k => {
+    const s = statuses[k], a = expenses.filter(e => e.status === k);
+    return `<div class="expense-mini"><div class="expense-mini-label">${s.icon} ${s.label}</div><div class="expense-mini-val" style="color:${s.color}">${fmt(sum(a))}</div><div class="expense-mini-desc">${a.length} 項</div></div>`;
+  }).join('');
+  $('filterBar').innerHTML = [['all', '全部'], ...Object.entries(statuses).map(([k, s]) => [k, s.icon + ' ' + s.label])]
+    .map(([k, l]) => `<button class="filter-btn${filter === k ? ' active' : ''}" data-f="${k}">${l}</button>`).join('');
+  const rows = expenses.map((e, i) => [e, i]).filter(([e]) => filter === 'all' || e.status === filter);
+  $('expenseTable').innerHTML = rows.map(([e, i]) => {
+    const s = statuses[e.status] || statuses.tbd;
+    return `<button class="expense-row" data-i="${i}"${SHEETS_API_URL ? ' disabled' : ''}>
+      <span class="exp-dot" style="background:${catColors[e.cat] || '#6b7280'}"></span>
+      <span style="flex:1"><span class="exp-name">${esc(e.name)}</span><span class="exp-sub">${esc(e.cat)}${e.note ? '・' + esc(e.note) : ''}</span></span>
+      <span style="text-align:right">${e.total == null ? '<span class="exp-per">未填金額</span>' : `<span class="exp-amount">${fmt(twd(e))}</span>${e.cur === 'JPY' ? `<span class="exp-per">¥${e.total.toLocaleString('en-US')}</span>` : ''}<span class="exp-per">每人 ${Math.round(twd(e) / people).toLocaleString('en-US')}</span>`}</span>
+      <span class="status-badge ${s.cls}">${s.label}</span></button>`;
+  }).join('') || '<div style="text-align:center;padding:24px;color:var(--text-light);font-size:13px">此分類無資料</div>';
+  if (!SHEETS_API_URL) sync(saved ? '#22c55e' : '#dc2626', saved ? '記在這台裝置' : '無法儲存，關閉後會消失', '其他人的手機看不到你填的內容');
+}
+
+// 跟 LA2026 相同的 Apps Script JSONP 讀取
+function loadSheets() {
+  sync('#f59e0b', '讀取試算表…', '');
+  const cb = 'sheetsCallback_' + Date.now(), s = document.createElement('script');
+  const done = () => { delete window[cb]; s.remove(); };
+  window[cb] = data => {
+    done();
+    expenses = data.map(r => ({cat:r['分類'] || '其他', name:r['項目'] || '無項目名稱', total:Number(r['總價']) || 0, status:ZH[String(r['進度'] || '').trim()] || 'tbd'}));
+    sync('#22c55e', `已同步（${expenses.length} 筆）`, '更新時間 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'}));
+    renderExpenses();
+  };
+  s.onerror = () => { done(); sync('#dc2626', '讀取失敗，顯示內建資料', ''); };
+  s.src = SHEETS_API_URL + '?callback=' + cb;
+  document.body.append(s);
+}
+
+function openSheet(i) {
+  editing = i;
+  const e = i < 0 ? {name:'', total:null, cur:'JPY', cat:'餐飲', status:'paid'} : expenses[i];
+  $('sheetTitle').textContent = i < 0 ? '新增費用' : '編輯費用';
+  $('fName').value = e.name; $('fTotal').value = e.total ?? ''; $('fCur').value = e.cur || 'TWD'; $('fCat').value = e.cat; $('fStatus').value = e.status;
+  $('fDelete').hidden = i < 0;
+  $('sheet').hidden = false;
+  (i < 0 ? $('fName') : $('fTotal')).focus();
+}
+const closeSheet = () => { $('sheet').hidden = true; editing = null; };
+$('fCat').innerHTML = Object.keys(catColors).map(c => `<option>${c}</option>`).join('');
+$('fStatus').innerHTML = Object.entries(statuses).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join('');
+$('expForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const name = $('fName').value.trim(); if (!name) return;
+  const old = expenses[editing], total = $('fTotal').value === '' ? null : Number($('fTotal').value), cur = $('fCur').value;
+  // 金額或幣別改了，原本的估算說明就不再適用
+  const e = {note:old && old.total === total && old.cur === cur ? old.note : undefined, cur, cat:$('fCat').value, name, total, status:$('fStatus').value};
+  if (editing < 0) expenses.push(e); else expenses[editing] = e;
+  closeSheet(); save();
+});
+$('fCancel').onclick = closeSheet;
+$('fDelete').onclick = () => { expenses.splice(editing, 1); closeSheet(); save(); };
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && editing !== null) closeSheet(); });
+$('expenseTable').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) openSheet(+b.dataset.i); });
+$('filterBar').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderExpenses(); } });
+$('pplMinus').onclick = () => { people = Math.max(1, people - 1); save(); };
+$('pplPlus').onclick = () => { people = Math.min(30, people + 1); save(); };
+$('rate').value = rate;
+$('rate').addEventListener('change', () => { const v = Number($('rate').value); if (v >= 0.05 && v <= 1) { rate = v; save(); } else $('rate').value = rate; });
+$('syncBtn').textContent = SHEETS_API_URL ? '↻ 更新' : '＋ 新增';
+$('syncBtn').onclick = () => SHEETS_API_URL ? loadSheets() : openSheet(-1);
+if (SHEETS_API_URL) $('tapHint').textContent = '📊 試算表';
+
+// ── 注意事項 ─────────────────────────────────────────────────────
+const notes = [
+  ['☀️ 天氣 & 穿著', [
+    ['info', '🧣', '福岡・別府（1/22–1/25）', '白天約 10°C、清晨約 3–4°C，別府山區更冷。羽絨外套、圍巾、手套都帶，室內暖氣強，內層穿薄一點。'],
+    ['info', '🌤️', '那霸（1/25–1/27）', '白天約 20°C、清晨約 15°C，長袖加薄外套即可。1/25 傍晚從冬天飛到春天，薄外套放隨身行李。'],
+  ]],
+  ['🛬 入出境 & 航班', [
+    ['warning', '⏱️', '去程 06:50 起飛', '凌晨就要到桃園機場，建議 04:30 前抵達。前一晚先完成線上報到、安排好接送。'],
+    ['info', '📋', 'Visit Japan Web', '出發前填好入境審查與海關申報，截圖存下 QR Code，沒網路也能出示。'],
+    ['info', '🔋', '行動電源', '不可託運，一律放隨身行李。攜帶數量與機上使用規定常有調整，出發前看華航與 ANA 的最新公告。'],
+    ['info', '🧳', '1/25 國內線行李', 'NH1213 的託運額度跟國際線不同，福岡買的東西多，先確認機票含幾件行李。'],
+  ]],
+  ['🚗 租車 & 駕駛', [
+    ['danger', '❄️', '1/22、1/23 山路可能結冰、封路', '大分自動車道冬天常積雪；2023 年 1/24 大雪時，鳥栖到別府一帶整段封閉。先問 ORIX 能否加訂冬季輪胎（スタッドレスタイヤ），出發當天查路況。冬季輪胎管制時，一般輪胎不能上高速公路。'],
+    ['warning', '🪪', '取車要帶三樣', '台灣駕照正本＋駕照日文譯本＋護照，缺一不可。台灣的國際駕照在日本不能用。日文譯本先到監理單位辦好。'],
+    ['info', '🛣️', 'ETC 卡', '福岡、別府來回走高速公路，取車時確認有租 ETC 卡，1/23 還車時結清。'],
+    ['info', '⛽', '兩次都要加滿油再還車', '1/23 博多還車、1/27 新都心還車前加滿，留著收據。行程表只有 1/27 排了加油時間，1/23 記得自己抓。'],
+    ['info', '🚦', '日本交通規則', '靠左行駛、右駕。紅燈時左右轉都不行，除非有綠色箭頭。「止まれ」要完全停下。兒童需使用安全座椅，要先跟租車公司預約。'],
+  ]],
+  ['🦁 景點提醒', [
+    ['warning', '🦁', '九州自然動物公園', '官網 12 月下旬公告的受理時間是 8:50–15:30、16:00 閉園，09:45 抵達沒問題。路面結冰會影響營業，1/23 早上先看官網。自駕區內不可開窗、不可下車。'],
+    ['info', '🛒', 'Costco 小郡', '台灣的好市多會員卡可以用，記得帶實體卡或 App。'],
+  ]],
+  ['💳 金錢 & 退稅', [
+    ['warning', '🧾', '免稅改成「先付稅、離境退稅」', '2026/11/1 起，店裡先付含稅價，購物時出示護照。同一天同一家店未稅滿 ¥5,000 才符合。離境時由海關確認後才退款。'],
+    ['danger', '🛄', '1/27 先辦退稅，再託運行李', '退稅在最後離境的那霸機場辦，福岡買的也是。託運前先掃護照做海關確認，商品要帶著備查。同一張收據有東西已用掉或沒帶，整筆都可能退不了。'],
+    ['info', '🚇', '交通 IC 卡', 'Suica、ICOCA、SUGOCA 等 IC 卡在福岡地鐵和沖繩單軌電車都能用，手機裡加一張最方便。'],
+    ['info', '💴', '現金 & 小費', '日本不用給小費。漁市場、小店、停車場可能只收現金，身上留一些千圓鈔和百圓硬幣。'],
+  ]],
+  ['🏥 安全 & 緊急', [
+    ['danger', '📞', '日本緊急電話', '警察 110，救護車／消防 119。<br>24 小時中文旅客專線：050-3816-2787'],
+    ['info', '🏢', '福岡分處（九州期間）', '辦公室 092-734-2810<br>急難救助 090-1922-9740'],
+    ['info', '🏢', '那霸分處（沖繩期間）', '辦公室 098-862-7008<br>急難救助 080-8056-0122<br>就在久茂地，離飯店不遠。'],
+    ['info', '💊', '常備藥品', '自備感冒藥、腸胃藥、止痛藥、暈車藥（別府山路多彎）。大國藥妝、唐吉訶德也能補買。'],
+  ]],
+];
+$('tab-notes').innerHTML = notes.map(([h, list]) => `<div class="section-hd">${h}</div>` + list.map(([k, i, t, x]) =>
+  `<div class="alert-card alert-${k}"><div class="alert-icon">${i}</div><div class="alert-text"><div class="alert-title">${t}</div>${x}</div></div>`).join('')).join('')
+  + '<div class="foot">規定查證日期：2026/12/28。出發前請再確認一次官方公告。<br>天氣預報資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></div><div class="bottom-space"></div>';
+
+// ── 分頁 & 啟動 ──────────────────────────────────────────────────
+function switchTab(name) {
+  tab = name;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+}
+document.querySelector('.tab-nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { switchTab(b.dataset.tab); const y = document.querySelector('.hero').offsetHeight; if (scrollY > y) scrollTo(0, y); } });
+$('dayScroll').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b) renderDay(+b.dataset.day); });
+
+const F = ['fName', 'fTotal', 'fCur', 'fCat', 'fStatus'];
+function start(s) {
+  // 旅行期間打開，自動跳到當天
+  const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  renderDay(s?.day ?? Math.max(0, days.findIndex(d => d.iso === today)));
+  renderExpenses();
+  if (SHEETS_API_URL) loadSheets();
+  if (s?.tab) switchTab(s.tab);
+  if (s?.editing != null && s.editing < expenses.length) { openSheet(s.editing); F.forEach((f, i) => $(f).value = s.form[i]); }
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({day, tab, editing, form:F.map(f => $(f).value)}));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
